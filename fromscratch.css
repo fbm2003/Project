@@ -1,0 +1,134 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    position: relative;
+    min-height: 100vh;
+    margin: 0;
+    padding: 48px 20px;
+    font-family: Arial, sans-serif;
+    color: #203129;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("css/cricket-wicket-with-stadium-field-background_665681-799.avif") center / cover no-repeat;
+}
+
+main {
+    width: min(100%, 680px);
+    margin: 0 auto;
+}
+
+.content-card {
+    margin-top: 24px;
+    padding: 28px 32px;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 14px;
+    box-shadow: 0 12px 36px rgba(20, 45, 32, 0.18);
+}
+
+h1 {
+    margin: 0 0 8px;
+    color: #174c3c;
+    font-size: 2.5rem;
+}
+
+h2 {
+    margin: 0 0 12px;
+    color: #245d47;
+    font-size: 1.25rem;
+}
+
+.intro {
+    margin: 0 0 22px;
+    color: #5b6a61;
+    line-height: 1.6;
+}
+
+.page-links {
+    display: flex;
+    gap: 16px;
+    margin: 0 0 22px;
+}
+
+.page-links a {
+    display: inline-block;
+    padding: 10px 14px;
+    color: #174c3c;
+    background: #fff;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(20, 45, 32, 0.15);
+}
+
+.page-links a:hover {
+    background: #eaf2e8;
+}
+
+.cricket-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 20px;
+    border-radius: 10px;
+}
+
+ol, ul {
+    padding-left: 26px;
+    line-height: 1.85;
+}
+
+ol > li {
+    padding-left: 4px;
+}
+
+ul {
+    margin: 8px 0 14px;
+    color: #43564a;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 24px 14px;
+    }
+
+    .content-card {
+        padding: 22px 20px;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.video-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 10px;
+}
+
+.tableau-card {
+    overflow: hidden;
+}
+
+.tableauPlaceholder {
+    width: 100%;
+}
+
+.tableauViz {
+    display: block;
+    max-width: 100%;
+}

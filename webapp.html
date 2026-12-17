@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251f">
+  <title>Hand Cricket — Player vs Computer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #10251f;
+      --surface: #172f28;
+      --surface-raised: #1d3a31;
+      --line: rgba(235, 242, 222, .13);
+      --text: #f3f1e7;
+      --muted: #9bac9e;
+      --lime: #d6f184;
+      --gold: #f1c475;
+      --red: #f28a79;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% 24%, rgba(52, 94, 66, .32), transparent 54%),
+        var(--background);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(100% - 36px, 840px);
+      margin: 0 auto;
+      padding: 27px 0 42px;
+    }
+
+    .topbar, .brand, .score-top, .innings-info, .section-heading, .history-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand { justify-content: flex-start; gap: 11px; }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid rgba(214, 241, 132, .48);
+      border-radius: 12px;
+      color: var(--lime);
+      font-size: 15px;
+      font-weight: 850;
+      transform: rotate(-5deg);
+    }
+
+    .brand-name { font-size: 12px; font-weight: 850; letter-spacing: .16em; }
+    .top-note { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    main { padding-top: 40px; }
+
+    .intro { margin: 0 auto 28px; text-align: center; }
+    .eyebrow { margin: 0 0 9px; color: var(--lime); font-size: 10px; font-weight: 850; letter-spacing: .21em; text-transform: uppercase; }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 8vw, 65px);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1.04;
+    }
+
+    .intro p:last-child { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+
+    .game {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(14, 33, 27, .88);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .2);
+    }
+
+    .scoreboard { padding: 22px clamp(18px, 4vw, 34px) 20px; }
+    .score-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .score-card {
+      min-width: 0;
+      padding: 16px 18px 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255,255,255,.025);
+      transition: border-color .2s, background .2s;
+    }
+
+    .score-card.active { border-color: rgba(214, 241, 132, .58); background: rgba(214, 241, 132, .055); }
+    .score-top { gap: 8px; }
+    .player-name { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .player-state { color: var(--muted); font-size: 10px; text-align: right; }
+    .score-number { margin-top: 7px; font-family: Georgia, "Times New Roman", serif; font-size: 49px; letter-spacing: -.06em; line-height: 1; }
+    .score-details { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .innings-info { min-height: 42px; gap: 10px; margin-top: 15px; color: var(--muted); font-size: 12px; }
+    .innings-pill { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .need { text-align: right; }
+    .need strong { color: var(--text); }
+
+    .divider { height: 1px; border: 0; margin: 0; background: var(--line); }
+    .play-area { padding: 25px clamp(18px, 4vw, 34px) 27px; }
+    .section-heading { align-items: flex-start; gap: 16px; }
+    .section-heading h2 { margin: 0; font-size: 15px; font-weight: 800; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .delivery-count { flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+
+    .faceoff {
+      display: grid;
+      grid-template-columns: 1fr 42px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin: 23px 0;
+    }
+
+    .reveal-card {
+      display: grid;
+      min-height: 111px;
+      place-content: center;
+      justify-items: center;
+      gap: 5px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+    }
+
+    .reveal-card.revealed { animation: flip-in .28s ease-out both; }
+    @keyframes flip-in {
+      from { opacity: .4; transform: translateY(5px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .reveal-name { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .reveal-number { color: var(--lime); font-family: Georgia, "Times New Roman", serif; font-size: 45px; line-height: 1; }
+    .versus { color: #788b7e; font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-style: italic; text-align: center; }
+
+    .message {
+      min-height: 48px;
+      padding: 13px 15px;
+      border: 1px solid rgba(214, 241, 132, .18);
+      border-radius: 11px;
+      color: #c5d2c2;
+      background: rgba(214, 241, 132, .045);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .message strong { color: var(--lime); }
+    .message.win { color: var(--lime); }
+    .message.loss { color: var(--red); border-color: rgba(242, 138, 121, .3); background: rgba(242, 138, 121, .06); }
+    .message.tie { color: var(--gold); border-color: rgba(241, 196, 117, .3); background: rgba(241, 196, 117, .06); }
+    .pick-heading { margin: 23px 0 11px; font-size: 12px; font-weight: 750; }
+    .number-picks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; }
+
+    .pick {
+      display: grid;
+      min-height: 70px;
+      place-content: center;
+      justify-items: center;
+      gap: 4px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      background: rgba(255,255,255,.035);
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .pick:hover:not(:disabled), .pick:focus-visible {
+      transform: translateY(-3px);
+      border-color: rgba(214, 241, 132, .7);
+      background: rgba(214, 241, 132, .09);
+    }
+
+    .pick:focus-visible, .reset:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .pick:disabled { cursor: not-allowed; opacity: .45; }
+    .pick.selected { border-color: var(--lime); background: rgba(214, 241, 132, .12); }
+    .pick-number { font-family: Georgia, "Times New Roman", serif; font-size: 25px; line-height: 1; }
+    .pick-label { color: var(--muted); font-size: 9px; }
+    .game-bottom { display: flex; justify-content: center; padding-top: 19px; }
+
+    .reset {
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .reset:hover { border-color: var(--muted); color: var(--text); }
+    .history { padding: 15px clamp(18px, 4vw, 34px) 20px; }
+    .history-heading { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .history-list { display: flex; min-height: 29px; flex-wrap: wrap; gap: 7px; margin-top: 10px; padding: 0; list-style: none; }
+    .history-list li { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 10px; }
+    .history-list .out { color: var(--red); border-color: rgba(242, 138, 121, .28); }
+    .history-empty { color: #768a7d; font-size: 10px; }
+    .footnote { margin: 17px 0 0; color: #788d80; font-size: 10px; text-align: center; }
+
+    .confetti-layer {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -18px;
+      width: 9px;
+      height: 13px;
+      border-radius: 2px;
+      background: var(--confetti-color);
+      animation: confetti-fall var(--fall-duration) linear var(--fall-delay) forwards;
+    }
+
+    .confetti-piece.circle { width: 9px; height: 9px; border-radius: 50%; }
+
+    @keyframes confetti-fall {
+      from { transform: translate3d(0, -8vh, 0) rotate(0); }
+      to { transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin)); }
+    }
+
+    @media (max-width: 520px) {
+      .page { width: min(100% - 24px, 840px); padding-top: 18px; }
+      main { padding-top: 32px; }
+      .score-card { padding: 13px 12px; }
+      .score-number { font-size: 43px; }
+      .faceoff { grid-template-columns: 1fr 25px 1fr; gap: 7px; margin: 18px 0; }
+      .reveal-card { min-height: 92px; }
+      .reveal-number { font-size: 39px; }
+      .number-picks { gap: 6px; }
+      .pick { min-height: 64px; border-radius: 10px; }
+      .pick-number { font-size: 23px; }
+    }
+
+    @media (max-width: 360px) {
+      .top-note { font-size: 9px; }
+      .score-details { font-size: 10px; }
+      .number-picks { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">HC</span><span class="brand-name">HAND CRICKET</span></div>
+      <nav class="top-note" aria-label="Site navigation">
+        <a href="fromscratch.html" style="color: inherit;">Cricket guide</a>
+        <span aria-hidden="true"> · </span>
+        <a href="index.html" style="color: inherit;">Home</a>
+        <span> · Player vs computer</span>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="game-title">
+        <p class="eyebrow">One number. One showdown.</p>
+        <h1 id="game-title">Hand cricket.</h1>
+        <p>Pick a number from 1 to 6. Match the computer and you're out!</p>
+      </section>
+
+      <section class="game" aria-label="Hand cricket match">
+        <div class="scoreboard">
+          <div class="score-cards">
+            <section class="score-card active" id="player-card" aria-label="Your score">
+              <div class="score-top"><span class="player-name">You</span><span class="player-state" id="player-state">Batting</span></div>
+              <div class="score-number" id="player-score">0</div>
+              <div class="score-details" id="player-details">0 balls · not out</div>
+            </section>
+            <section class="score-card" id="computer-card" aria-label="Computer score">
+              <div class="score-top"><span class="player-name">Computer</span><span class="player-state" id="computer-state">Waiting to bat</span></div>
+              <div class="score-number" id="computer-score">0</div>
+              <div class="score-details" id="computer-details">0 balls · waiting</div>
+            </section>
+          </div>
+          <div class="innings-info">
+            <span class="innings-pill" id="innings-label">Your innings</span>
+            <span class="need" id="target-info">Set your score, then defend it.</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="play-area">
+          <div class="section-heading">
+            <div>
+              <h2 id="turn-heading">You're batting first</h2>
+              <p id="turn-instruction">Choose the number of runs you want to score.</p>
+            </div>
+            <span class="delivery-count" id="delivery-count">Ball 1</span>
+          </div>
+
+          <div class="faceoff" aria-label="This ball's numbers">
+            <div class="reveal-card" id="player-reveal">
+              <span class="reveal-name">Your number</span>
+              <span class="reveal-number" id="player-pick">?</span>
+            </div>
+            <span class="versus" aria-hidden="true">vs</span>
+            <div class="reveal-card" id="computer-reveal">
+              <span class="reveal-name">Computer</span>
+              <span class="reveal-number" id="computer-pick">?</span>
+            </div>
+          </div>
+
+          <div class="message" id="message" role="status" aria-live="polite">Choose a number below to play your first ball.</div>
+
+          <p class="pick-heading" id="pick-heading">Choose your runs</p>
+          <div class="number-picks" role="group" aria-labelledby="pick-heading">
+            <button class="pick" type="button" data-number="1" aria-label="Choose 1 run" aria-pressed="false"><span class="pick-number">1</span><span class="pick-label">run</span></button>
+            <button class="pick" type="button" data-number="2" aria-label="Choose 2 runs" aria-pressed="false"><span class="pick-number">2</span><span class="pick-label">runs</span></button>
+            <button class="pick" type="button" data-number="3" aria-label="Choose 3 runs" aria-pressed="false"><span class="pick-number">3</span><span class="pick-label">runs</span></button>
+            <button class="pick" type="button" data-number="4" aria-label="Choose 4 runs" aria-pressed="false"><span class="pick-number">4</span><span class="pick-label">runs</span></button>
+            <button class="pick" type="button" data-number="5" aria-label="Choose 5 runs" aria-pressed="false"><span class="pick-number">5</span><span class="pick-label">runs</span></button>
+            <button class="pick" type="button" data-number="6" aria-label="Choose 6 runs" aria-pressed="false"><span class="pick-number">6</span><span class="pick-label">runs</span></button>
+          </div>
+          <div class="game-bottom"><button class="reset" id="reset" type="button">↻ &nbsp;Start a new match</button></div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="history">
+          <div class="history-heading"><span>Ball-by-ball</span><span id="history-count">0 balls</span></div>
+          <ol class="history-list" id="history-list" aria-label="Recent balls"><li class="history-empty">Your match history will appear here.</li></ol>
+        </div>
+      </section>
+      <p class="footnote">Same number means out. Different numbers mean runs. Computer picks at random.</p>
+    </main>
+  </div>
+
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      const state = {
+        innings: "player",
+        playerScore: 0,
+        computerScore: 0,
+        playerBalls: 0,
+        computerBalls: 0,
+        finished: false
+      };
+
+      const playerScore = document.querySelector("#player-score");
+      const computerScore = document.querySelector("#computer-score");
+      const playerState = document.querySelector("#player-state");
+      const computerState = document.querySelector("#computer-state");
+      const playerDetails = document.querySelector("#player-details");
+      const computerDetails = document.querySelector("#computer-details");
+      const playerCard = document.querySelector("#player-card");
+      const computerCard = document.querySelector("#computer-card");
+      const inningsLabel = document.querySelector("#innings-label");
+      const targetInfo = document.querySelector("#target-info");
+      const turnHeading = document.querySelector("#turn-heading");
+      const turnInstruction = document.querySelector("#turn-instruction");
+      const deliveryCount = document.querySelector("#delivery-count");
+      const playerPick = document.querySelector("#player-pick");
+      const computerPick = document.querySelector("#computer-pick");
+      const playerReveal = document.querySelector("#player-reveal");
+      const computerReveal = document.querySelector("#computer-reveal");
+      const message = document.querySelector("#message");
+      const historyList = document.querySelector("#history-list");
+      const historyCount = document.querySelector("#history-count");
+      const confettiLayer = document.querySelector("#confetti-layer");
+      const pickButtons = [...document.querySelectorAll("[data-number]")];
+      let history = [];
+
+      function updateBoard() {
+        playerScore.textContent = state.playerScore;
+        computerScore.textContent = state.computerScore;
+        playerDetails.textContent = `${state.playerBalls} ${state.playerBalls === 1 ? "ball" : "balls"} · ${state.innings === "player" && !state.finished ? "batting" : state.playerBalls ? "innings complete" : "waiting"}`;
+        computerDetails.textContent = `${state.computerBalls} ${state.computerBalls === 1 ? "ball" : "balls"} · ${state.innings === "computer" && !state.finished ? "batting" : state.computerBalls ? "innings complete" : "waiting"}`;
+        playerState.textContent = state.innings === "player" && !state.finished ? "Batting" : state.playerBalls ? "Innings complete" : "Waiting to bat";
+        computerState.textContent = state.innings === "computer" && !state.finished ? "Batting" : state.computerBalls ? "Innings complete" : "Waiting to bat";
+        playerCard.classList.toggle("active", state.innings === "player" && !state.finished);
+        computerCard.classList.toggle("active", state.innings === "computer" && !state.finished);
+
+        if (state.innings === "player" && !state.finished) {
+          inningsLabel.textContent = "Your innings";
+          targetInfo.textContent = "Set your score, then defend it.";
+          turnHeading.textContent = "You're batting first";
+          turnInstruction.textContent = "Choose the number of runs you want to score.";
+          pickButtons.forEach((button) => { button.querySelector(".pick-label").textContent = Number(button.dataset.number) === 1 ? "run" : "runs"; });
+        } else if (state.innings === "computer" && !state.finished) {
+          const needed = state.playerScore - state.computerScore + 1;
+          inningsLabel.textContent = "Computer batting";
+          targetInfo.innerHTML = `Computer needs <strong>${needed}</strong> to win`;
+          turnHeading.textContent = "Your turn to bowl";
+          turnInstruction.textContent = "Pick a number. Match the computer to get it out.";
+          pickButtons.forEach((button) => { button.querySelector(".pick-label").textContent = "bowl"; });
+        } else {
+          inningsLabel.textContent = "Match complete";
+          targetInfo.textContent = state.playerScore === state.computerScore ? "Scores level" : "Final score";
+        }
+
+        deliveryCount.textContent = `Ball ${state.innings === "player" ? state.playerBalls + 1 : state.computerBalls + 1}`;
+      }
+
+      function showMessage(text, kind) {
+        message.className = `message${kind ? ` ${kind}` : ""}`;
+        message.innerHTML = text;
+      }
+
+      function renderHistory() {
+        historyList.replaceChildren();
+        history.slice(-8).forEach((entry) => {
+          const item = document.createElement("li");
+          item.textContent = `${entry.player} vs ${entry.computer} · ${entry.result}`;
+          if (entry.out) item.className = "out";
+          historyList.appendChild(item);
+        });
+        if (!history.length) {
+          const empty = document.createElement("li");
+          empty.className = "history-empty";
+          empty.textContent = "Your match history will appear here.";
+          historyList.appendChild(empty);
+        }
+        historyCount.textContent = `${history.length} ${history.length === 1 ? "ball" : "balls"}`;
+      }
+
+      function celebrateWin() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const colors = ["#d6f184", "#f1c475", "#f28a79", "#8ad6be", "#fff7dc"];
+        for (let index = 0; index < 70; index += 1) {
+          const piece = document.createElement("span");
+          piece.className = Math.random() < 0.28 ? "confetti-piece circle" : "confetti-piece";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.setProperty("--confetti-color", colors[index % colors.length]);
+          piece.style.setProperty("--fall-duration", `${3.2 + Math.random() * 2}s`);
+          piece.style.setProperty("--fall-delay", `${Math.random() * 0.7}s`);
+          piece.style.setProperty("--drift", `${Math.round(Math.random() * 240 - 120)}px`);
+          piece.style.setProperty("--spin", `${Math.round(Math.random() * 1080 - 540)}deg`);
+          piece.addEventListener("animationend", () => piece.remove(), { once: true });
+          confettiLayer.appendChild(piece);
+        }
+      }
+
+      function endMatch(text, kind) {
+        state.finished = true;
+        pickButtons.forEach((button) => {
+          button.disabled = true;
+          button.setAttribute("aria-pressed", "false");
+        });
+        showMessage(text, kind);
+        updateBoard();
+        if (kind === "win") celebrateWin();
+      }
+
+      function playBall(playerNumber) {
+        if (state.finished) return;
+        const computerNumber = Math.floor(Math.random() * 6) + 1;
+        const sameNumber = playerNumber === computerNumber;
+        const battingFirst = state.innings === "player";
+        if (battingFirst) state.playerBalls += 1;
+        else state.computerBalls += 1;
+
+        playerPick.textContent = playerNumber;
+        computerPick.textContent = computerNumber;
+        playerReveal.classList.remove("revealed");
+        computerReveal.classList.remove("revealed");
+        void playerReveal.offsetWidth;
+        playerReveal.classList.add("revealed");
+        computerReveal.classList.add("revealed");
+        pickButtons.forEach((button) => {
+          const selected = Number(button.dataset.number) === playerNumber;
+          button.classList.toggle("selected", selected);
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+
+        if (battingFirst && sameNumber) {
+          history.push({ player: playerNumber, computer: computerNumber, result: "OUT", out: true });
+          renderHistory();
+          state.innings = "computer";
+          updateBoard();
+          showMessage(`You're <strong>out!</strong> You made <strong>${state.playerScore}</strong>. Now bowl to defend it.`, "loss");
+          return;
+        }
+
+        if (!battingFirst && sameNumber) {
+          history.push({ player: playerNumber, computer: computerNumber, result: "OUT", out: true });
+          renderHistory();
+          if (state.computerScore > state.playerScore) {
+            endMatch(`The computer is out, but scored <strong>${state.computerScore}</strong> to your <strong>${state.playerScore}</strong>. Computer wins!`, "loss");
+          } else if (state.computerScore < state.playerScore) {
+            endMatch(`The computer is out on <strong>${state.computerScore}</strong>. You win by <strong>${state.playerScore - state.computerScore}</strong> runs!`, "win");
+          } else {
+            endMatch(`Both of you scored <strong>${state.playerScore}</strong>. It's a tie!`, "tie");
+          }
+          return;
+        }
+
+        if (battingFirst) {
+          state.playerScore += playerNumber;
+          history.push({ player: playerNumber, computer: computerNumber, result: `+${playerNumber}` });
+          showMessage(`You picked <strong>${playerNumber}</strong>, computer picked <strong>${computerNumber}</strong>. That's <strong>${playerNumber} ${playerNumber === 1 ? "run" : "runs"}!</strong>`, "");
+        } else {
+          state.computerScore += computerNumber;
+          history.push({ player: playerNumber, computer: computerNumber, result: `+${computerNumber}` });
+          showMessage(`You picked <strong>${playerNumber}</strong>, computer picked <strong>${computerNumber}</strong>. Computer scores <strong>${computerNumber} ${computerNumber === 1 ? "run" : "runs"}.</strong>`, "");
+        }
+        renderHistory();
+        updateBoard();
+
+        if (!battingFirst && state.computerScore > state.playerScore) {
+          endMatch(`Computer reached <strong>${state.computerScore}</strong> and chased down your <strong>${state.playerScore}</strong>. Computer wins!`, "loss");
+        }
+      }
+
+      pickButtons.forEach((button) => {
+        button.addEventListener("click", () => playBall(Number(button.dataset.number)));
+      });
+
+      document.querySelector("#reset").addEventListener("click", () => {
+        state.innings = "player";
+        state.playerScore = 0;
+        state.computerScore = 0;
+        state.playerBalls = 0;
+        state.computerBalls = 0;
+        state.finished = false;
+        history = [];
+        confettiLayer.replaceChildren();
+        playerPick.textContent = "?";
+        computerPick.textContent = "?";
+        playerReveal.classList.remove("revealed");
+        computerReveal.classList.remove("revealed");
+        pickButtons.forEach((button) => {
+          button.disabled = false;
+          button.classList.remove("selected");
+          button.setAttribute("aria-pressed", "false");
+        });
+        showMessage("Choose a number below to play your first ball.", "");
+        renderHistory();
+        updateBoard();
+        pickButtons[0].focus();
+      });
+
+      updateBoard();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

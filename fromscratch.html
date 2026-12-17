@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket</title>
+    <link rel="stylesheet" href="fromscratch.css">
+</head>
+<body>
+    <main>
+        <nav class="page-links" aria-label="Page sections">
+            <a href="#batting">Batting shots</a>
+            <a href="#bowling">Bowling types</a>
+            <a href="webapp.html">Play hand cricket</a>
+            <a href="index.html">Home</a>
+        </nav>
+
+        <div class="content-card">
+            <h1>Cricket</h1>
+            <p class="intro">A quick guide to some popular batting shots and bowling styles.</p>
+            <img class="cricket-photo" src="css/OIP.webp" alt="A batter playing a shot during a cricket match">
+        </div>
+
+        <div class="content-card">
+            <ol>
+                <li>
+                    <h2 id="batting">Batting Shots</h2>
+                    <ul>
+                        <li>Drive</li>
+                        <li>Pull</li>
+                        <li>Cut</li>
+                        <li>Sweep</li>
+                        <li>Reverse sweep</li>
+                        <li>Hook</li>
+                        <li>Flick</li>
+                        <li>Glance</li>
+                        <li>Lofted shot</li>
+                        <li>Ramp shot</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="content-card">
+            <ol start="2">
+                <li>
+                    <h2 id="bowling">Bowling Types</h2>
+                    <img class="cricket-photo" src="css/76M0hvRN.ashx" alt="Cricket pitch and wickets in a stadium">
+                    <ul>
+                        <li>Fast</li>
+                        <li>Swing</li>
+                        <li>Seam</li>
+                        <li>Spin</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+        <div class="content-card">
+            <h2>Cricket Video</h2>
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/EAGPc7A94p4" title="Cricket video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+        </div>
+        <div class="content-card tableau-card">
+            <h2>Superstore Sales Executive Insights</h2>
+            <div class="tableauPlaceholder" id="viz1797459705653">
+                <noscript>
+                    <a href="https://public.tableau.com/views/SuperstoreSalesExecutiveInsights/Overview">
+                        <img alt="Superstore Sales Executive Insights dashboard" src="https://public.tableau.com/static/images/Su/SuperstoreSalesExecutiveInsights/Overview/1.png" style="border: none">
+                    </a>
+                </noscript>
+                <object class="tableauViz">
+                    <param name="host_url" value="https://public.tableau.com/">
+                    <param name="embed_code_version" value="3">
+                    <param name="site_root" value="">
+                    <param name="name" value="SuperstoreSalesExecutiveInsights/Overview">
+                    <param name="tabs" value="no">
+                    <param name="toolbar" value="yes">
+                    <param name="static_image" value="https://public.tableau.com/static/images/Su/SuperstoreSalesExecutiveInsights/Overview/1.png">
+                    <param name="animate_transition" value="yes">
+                    <param name="display_static_image" value="yes">
+                    <param name="display_spinner" value="yes">
+                    <param name="display_overlay" value="yes">
+                    <param name="display_count" value="yes">
+                    <param name="language" value="en-US">
+                </object>
+            </div>
+            <script>
+                (function () {
+                    var placeholder = document.getElementById('viz1797459705653');
+                    var viz = placeholder.getElementsByTagName('object')[0];
+                    var resizeViz = function () {
+                        viz.style.width = Math.min(1400, placeholder.clientWidth) + 'px';
+                        viz.style.height = Math.round(viz.clientWidth * 1027 / 1400) + 'px';
+                    };
+                    resizeViz();
+                    window.addEventListener('resize', resizeViz);
+                    var script = document.createElement('script');
+                    script.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                    viz.parentNode.insertBefore(script, viz);
+                }());
+            </script>
+        </div>
+    </main>
+</body>
+</html>
+
+
+
